@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Womenswear Basics | URBAN</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="dropdown">
+                <span class="drop-btn">MENU ▼</span>
+                <div class="dropdown-content">
+                    <a href="index.html">HOME</a>
+                    <a href="mens.html">MENSWEAR</a>
+                    <a href="womens.html">WOMENSWEAR</a>
+                </div>
+            </div>
+        </div>
+        <h1 class="logo">URBAN</h1>
+        <div class="nav-right" style="display: flex; gap: 20px; align-items: center;">
+            <span id="user-greeting" onclick="toggleLogin()" style="cursor: pointer;">LOG IN</span>
+            <span onclick="toggleCart()" style="cursor: pointer;">CART (<span id="cart-count">0</span>)</span>
+        </div>
+    </nav>
+
+    <header class="category-header">
+        <h2>WOMEN'S BASICS</h2>
+        <p style="color: #666; font-size: 14px;">The core collection. Designed for everyday.</p>
+    </header>
+
+    <div class="filter-container">
+        <div class="category-filters">
+            <select id="category-dropdown" onchange="filterByCategory()">
+                <option value="All">All Women's Clothing</option>
+                <option value="Tops">Tops & Blouses</option>
+                <option value="Bottoms">Jeans, Trousers & Skirts</option>
+                <option value="Dresses">Dresses</option>
+                <option value="Outerwear">Jackets & Coats</option>
+                <option value="Knitwear">Sweaters & Cardigans</option>
+            </select>
+        </div>
+    </div>
+
+    <main class="collection dynamic-grid" id="product-grid"></main>
+
+    <div id="cart-panel" class="cart-panel">
+        <div class="cart-header"><h2>SHOPPING BAG</h2><span class="close-cart" onclick="toggleCart()">✕</span></div>
+        <ul id="cart-items"></ul>
+        <div class="cart-footer"><h3>TOTAL: ₹<span id="cart-total">0</span></h3><button class="checkout-btn" onclick="checkout()">PROCESS ORDER</button></div>
+    </div>
+
+    <div id="login-panel" class="cart-panel">
+        <div class="cart-header">
+            <h2 id="auth-title">LOG IN</h2>
+            <span class="close-cart" onclick="toggleLogin()">✕</span>
+        </div>
+        
+        <div class="auth-form" style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;">
+            <div id="register-fields" style="display: none; flex-direction: column; gap: 15px;">
+                <input type="text" id="auth-name" placeholder="FULL NAME" style="padding: 12px; border: 1px solid #ccc; font-size: 12px; text-transform: uppercase;">
+                <input type="tel" id="auth-phone" placeholder="MOBILE NUMBER" style="padding: 12px; border: 1px solid #ccc; font-size: 12px; text-transform: uppercase;">
+                <textarea id="auth-address" placeholder="FULL DELIVERY ADDRESS" style="padding: 12px; border: 1px solid #ccc; font-size: 12px; text-transform: uppercase; resize: vertical; min-height: 60px; font-family: inherit;"></textarea>
+                
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="auth-age" placeholder="AGE" style="padding: 12px; border: 1px solid #ccc; font-size: 12px; width: 30%;">
+                    <select id="auth-gender" style="padding: 12px; border: 1px solid #ccc; font-size: 12px; text-transform: uppercase; width: 70%; color: #666;">
+                        <option value="">GENDER</option>
+                        <option value="Men">MEN</option>
+                        <option value="Women">WOMEN</option>
+                        <option value="Other">OTHER</option>
+                    </select>
+                </div>
+            </div>
+
+            <input type="email" id="auth-email" placeholder="EMAIL" style="padding: 12px; border: 1px solid #ccc; font-size: 12px;">
+            <input type="password" id="auth-pass" placeholder="PASSWORD" style="padding: 12px; border: 1px solid #ccc; font-size: 12px; text-transform: uppercase;">
+            
+            <p id="auth-error" style="color: #d90000; font-size: 11px; text-align: center; display: none; margin: 0; font-weight: bold;"></p>
+
+            <button class="checkout-btn" onclick="processAuth()">CONTINUE</button>
+            
+            <p id="forgot-pass-link" style="font-size: 10px; text-align: center; color: #666; cursor: pointer; margin: 0; text-decoration: underline;" onclick="resetPassword()">Forgot Password?</p>
+
+            <p style="font-size: 11px; text-align: center; color: #666; cursor: pointer; margin-top: 5px;" onclick="switchAuthMode()">
+                <span id="auth-switch-text">Need an account? <u style="color: black; font-weight: bold;">REGISTER</u></span>
+            </p>
+        </div>
+
+        <div id="logged-in-view" style="display: none; text-align: center; margin-top: 30px;">
+            <p style="font-size: 14px; margin-bottom: 15px;">Welcome back.</p>
+            <div id="user-details-display" style="text-align: left; background: #fcfcfc; border: 1px solid #eee; padding: 15px; font-size: 11px; line-height: 1.8; margin-bottom: 20px; color: #333;"></div>
+            <button class="checkout-btn" style="background: white; color: black; border: 1px solid black;" onclick="logout()">LOG OUT</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

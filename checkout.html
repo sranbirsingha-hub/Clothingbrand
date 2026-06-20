@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout | URBAN</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background-color: #fdfdfd; }
+        .checkout-container {
+            max-width: 1000px;
+            margin: 50px auto;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 50px;
+            padding: 20px;
+        }
+        .checkout-form, .order-summary {
+            background: white;
+            padding: 40px;
+            border: 1px solid #eee;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 10px; font-weight: bold; margin-bottom: 8px; letter-spacing: 1px; color: #666; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 12px; border: 1px solid #ddd; font-size: 13px; text-transform: uppercase; font-family: inherit;
+        }
+        .summary-item { 
+            display: flex; justify-content: space-between; font-size: 12px; 
+            margin-bottom: 15px; border-bottom: 1px solid #f5f5f5; padding-bottom: 15px; 
+        }
+        .section-title {
+            font-family: 'Didot', 'Bodoni MT', 'Times New Roman', serif;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" style="justify-content: center; border-bottom: 1px solid #eee;">
+        <h1 class="logo" style="margin: 0; cursor: pointer;" onclick="window.location.href='index.html'">URBAN</h1>
+    </nav>
+
+    <div class="checkout-container">
+        
+        <div class="checkout-form">
+            <h2 class="section-title">Shipping & Payment</h2>
+            
+            <div class="form-group">
+                <label>FULL NAME</label>
+                <input type="text" id="chk-name" readonly style="background: #f9f9f9; color: #666; cursor: not-allowed;">
+            </div>
+            <div class="form-group">
+                <label>CONTACT NUMBER</label>
+                <input type="text" id="chk-phone" readonly style="background: #f9f9f9; color: #666; cursor: not-allowed;">
+            </div>
+            <div class="form-group">
+                <label>DELIVERY ADDRESS</label>
+                <textarea id="chk-address" rows="4" placeholder="ENTER YOUR FULL DELIVERY ADDRESS..."></textarea>
+            </div>
+            
+            <div class="form-group" style="margin-top: 40px;">
+                <label>PAYMENT METHOD</label>
+                <select id="chk-payment">
+                    <option value="card">CREDIT / DEBIT CARD</option>
+                    <option value="upi">UPI / NET BANKING</option>
+                    <option value="cod">CASH ON DELIVERY</option>
+                </select>
+            </div>
+            
+            <div id="card-details" style="display: block; padding: 20px; border: 1px solid #ddd; background: #fafafa; margin-bottom: 20px;">
+                 <input type="text" placeholder="CARD NUMBER" style="width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #ccc; font-size: 12px; box-sizing: border-box;">
+                 <div style="display: flex; gap: 10px;">
+                     <input type="text" placeholder="MM/YY" style="width: 50%; padding: 12px; border: 1px solid #ccc; font-size: 12px; box-sizing: border-box;">
+                     <input type="text" placeholder="CVV" style="width: 50%; padding: 12px; border: 1px solid #ccc; font-size: 12px; box-sizing: border-box;">
+                 </div>
+            </div>
+
+            <button class="checkout-btn" style="width: 100%; padding: 15px; font-size: 14px;" onclick="placeFinalOrder()">CONFIRM & PAY</button>
+        </div>
+
+        <div class="order-summary">
+            <h2 class="section-title">Order Summary</h2>
+            <div id="summary-items">
+                </div>
+            
+            <h3 style="margin-top: 30px; font-size: 18px; border-top: 2px solid #000; padding-top: 20px; display: flex; justify-content: space-between;">
+                <span>TOTAL</span>
+                <span>₹<span id="summary-total">0</span>.00</span>
+            </h3>
+        </div>
+    </div>
+
+    <script>
+        window.onload = () => {
+            let activeEmail = localStorage.getItem("urbanActiveSession");
+            let db = JSON.parse(localStorage.getItem('urbanEcomDB')) || {};
+            let savedCart = JSON.parse(localStorage.getItem('urbanCart')) || [];
+            let savedTotal = localStorage.getItem('urbanTotal') || 0;
+
+            if (!activeEmail || !db[activeEmail]) {
+                alert("Session expired. Please log in.");
+                window.location.href = "index.html";
+                return;
+            }
+            if (savedCart.length === 0) {
+                alert("Your cart is empty.");
+                window.location.href = "index.html";
+                return;
+            }
+
+            let user = db[activeEmail];
+            document.getElementById('chk-name').value = user.fullName;
+            document.getElementById('chk-phone').value = user.phone;
+            
+            if(user.address) {
+                document.getElementById('chk-address').value = user.address;
+            }
+
+            let itemsHTML = '';
+            savedCart.forEach(item => {
+                itemsHTML += `<div class="summary-item"><span>${item.name}</span><span>₹${item.price.toLocaleString('en-IN')}.00</span></div>`;
+            });
+            document.getElementById('summary-items').innerHTML = itemsHTML;
+            document.getElementById('summary-total').innerText = Number(savedTotal).toLocaleString('en-IN');
+
+            document.getElementById('chk-payment').addEventListener('change', function() {
+                document.getElementById('card-details').style.display = (this.value === 'card') ? 'block' : 'none';
+            });
+        };
+
+        function placeFinalOrder() {
+            let address = document.getElementById('chk-address').value.trim();
+            if(!address) return alert("Please provide a valid delivery address.");
+
+            alert("ORDER CONFIRMED! \n\nYour premium clothing will be shipped to: \n" + address + "\n\nThank you for shopping with URBAN.");
+            
+            localStorage.removeItem('urbanCart');
+            localStorage.removeItem('urbanTotal');
+            
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html>
